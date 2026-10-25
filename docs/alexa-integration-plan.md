@@ -201,9 +201,11 @@ pinned self-signed certificate existed. So:
 
 ## Open questions
 
-1. Single room for now? If Titania/other rooms need their own skill later, we can add a
+1. ~~Single room for now? If Titania/other rooms need their own skill later, we can add a
    second invocation name and skill id, or a room slot — but v1 assumes one brightlight
-   instance.
+   instance.~~ A second skill per room, no code change: each Pi already matches its own
+   site's buttons, both Pis sit behind the same Caddy, and a room slot would need one
+   endpoint to forward to the other Pi. Steps in `alexa/readme.md` §6.
 2. ~~Should the installer write the `BRIGHTLIGHT_ALEXA_SKILL_ID` drop-in (as it does for
    `--site`) rather than leaving it a manual step in `alexa/readme.md`?~~ Yes — done:
    `--alexa-skill-id <id>` writes `alexa.conf` and `--no-alexa` removes it, both kept

@@ -179,6 +179,11 @@ frontend and all Go files lived at the repo root.
 Voice control goes Alexa → custom skill → HTTPS straight to
 `bedroom-lights.elms.andrewandlaura.com/alexa/skill`, where the site's Caddy
 reverse proxy terminates TLS and forwards that one path to the Pi.
+**A second room is a second skill, not a code change** — a skill has one
+endpoint, so Titania gets its own skill, invocation name, skill id and Caddy
+block on the same Caddy (`alexa/readme.md` §6). The skill id check is what
+keeps rooms apart: a crossed Caddy block is refused as `from unexpected skill`
+rather than switching the wrong room's lights.
 The original design put an AWS Lambda in front holding a bearer token and a
 pinned self-signed cert; that existed only because the box had no trusted-CA
 certificate, so Caddy made it redundant and `alexa/lambda/` was deleted along

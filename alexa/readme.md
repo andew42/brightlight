@@ -181,6 +181,58 @@ heard=<x>` on a miss. If `heard` is the new name, the slot passed it through
 and the fault is in the matching; if it is an old name or empty, the slot list
 needs rebuilding.
 
+## 6. A second room (Titania)
+
+Nothing in the code is tied to a room: each Pi matches against its own
+buttons — `user-buttons.json`, then that site's `default-buttons-<site>.json`.
+What a second room needs is a second **skill**, because a skill has exactly
+one endpoint and so can only ever reach one Pi. Both Pis sit behind the same
+Caddy on the same LAN, so this is steps 1–4 again with these differences:
+
+1. **Skill.** Create another Custom skill, e.g. "Titania Lights". In the JSON
+   editor paste `interaction-model.json` but change `invocationName` to
+   `titania lights` before building — otherwise both skills answer to
+   "bedroom lights". Note the new skill id.
+2. **Pi.** On the Titania Pi, install with its own site and the *new* id:
+
+   ```bash
+   curl -fsSL https://github.com/andew42/brightlight/releases/latest/download/install.sh | sudo bash -s -- --site titania --alexa-skill-id amzn1.ask.skill.titania-skill-id
+   ```
+
+3. **Caddy.** Add a second site block next to the bedroom one, pointing at
+   the Titania Pi's LAN address. Both Pis can keep port 8443; they are
+   different hosts.
+
+   ```caddyfile
+   titania-lights.elms.andrewandlaura.com {
+   	handle /alexa/skill {
+   		reverse_proxy 192.168.1.51:8443
+   	}
+   	handle {
+   		abort
+   	}
+   }
+   ```
+
+   Add a DNS record for `titania-lights.elms.andrewandlaura.com` alongside the
+   bedroom one, reload Caddy, and check the unsigned `curl` gets `401` as in
+   step 3.
+4. **Endpoint.** Set the new skill's endpoint to
+   `https://titania-lights.elms.andrewandlaura.com/alexa/skill`.
+5. **Slot values.** The pasted model still lists the *bedroom's* button names.
+   Open `http://<titania-pi>:8080/api/AlexaButtons.html`, copy, and replace
+   the `BUTTON_NAME` values as in step 5, then **Build Model**.
+
+The skill ids keep the two rooms apart. Each Pi accepts only its own skill, so
+if the Caddy blocks are crossed — Titania's name forwarding to the bedroom Pi —
+every request is refused and the receiving Pi logs `from unexpected skill`
+rather than switching the wrong room's lights.
+
+Test the invocation name in the console's **Test** tab before relying on it.
+"Titania" is not an everyday word and Alexa may hear "titanium" or "Tatiana";
+if it does, pick a plainer invocation name such as `lounge lights`. Only the
+skill changes, since the site name never reaches Amazon.
+
 ## Troubleshooting
 
 Every rejection is logged with a reason:
