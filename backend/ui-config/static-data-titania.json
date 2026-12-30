@@ -79,13 +79,13 @@
     }
   ],
   "segments": [
-    {"name": "All", "z": 1, "label": "All", "len": 635},
+    {"name": "All", "z": 1, "label": "All", "len": 641},
     {"name": "Left", "z": 1, "label": "Left", "len": 140},
     {"name": "Right", "z": 1, "label": "Right", "len": 140},
     {"name": "Back", "z": 1, "label": "Back", "len": 178},
-    {"name": "Front", "z": 1, "label": "Front", "len": 177},
-    {"name": "One", "z": 1, "label": "One", "len": 229},
+    {"name": "Front", "z": 1, "label": "Front", "len": 183},
+    {"name": "One", "z": 1, "label": "One", "len": 232},
     {"name": "Two", "z": 1, "label": "Two", "len": 178},
-    {"name": "Three", "z": 1, "label": "Three", "len": 228}
+    {"name": "Three", "z": 1, "label": "Three", "len": 231}
   ]
 }

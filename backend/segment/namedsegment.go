@@ -111,7 +111,7 @@ var allNamedSegments = func() []NamedSegment {
 			{
 				"Right",
 				func(fb *framebuffer.FrameBuffer) Segment {
-					return NewSubSegment(p3(fb), 88, 140)
+					return NewSubSegment(p3(fb), 91, 140)
 				},
 			},
 			{
@@ -123,7 +123,7 @@ var allNamedSegments = func() []NamedSegment {
 				func(fb *framebuffer.FrameBuffer) Segment {
 					t := NewPhySegment([]framebuffer.LedStrip{
 						fb.Strips[0], fb.Strips[2]})
-					return NewSubSegment(t, 140, 177)
+					return NewSubSegment(t, 140, 183)
 				},
 			},
 			{

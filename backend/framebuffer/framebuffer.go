@@ -22,9 +22,16 @@ func NewFrameBuffer() *FrameBuffer {
 
 	if config.Titania {
 		// Titania config
-		fb.Strips = append(fb.Strips, *NewLedStrip(true, 229))
+		// 0 Left wall then front, ends mid front
+		fb.Strips = append(fb.Strips, *NewLedStrip(true, 232))
+
+		// 1 Back
 		fb.Strips = append(fb.Strips, *NewLedStrip(false, 178))
-		fb.Strips = append(fb.Strips, *NewLedStrip(false, 228))
+
+		// 2 Right wall then front, ends mid front
+		fb.Strips = append(fb.Strips, *NewLedStrip(false, 231))
+
+		// 3 to 7 Unused
 		fb.Strips = append(fb.Strips, *NewLedStrip(true, 0))
 		fb.Strips = append(fb.Strips, *NewLedStrip(true, 0))
 		fb.Strips = append(fb.Strips, *NewLedStrip(true, 0))
