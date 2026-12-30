@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/andew42/brightlight/framebuffer"
+	"github.com/andew42/brightlight/segment"
 )
 
 var lavaTestColour = framebuffer.NewRgb(255, 255, 255)
@@ -15,8 +16,7 @@ func TestLavaBlobRadiiSweepSizeBand(t *testing.T) {
 	const blobCount, sizeMin, sizeMax = 5, 8, 16
 	l := newLava(lavaTestColour, lavaTestColour, 25, blobCount, sizeMin, sizeMax)
 
-	base := 0.5 / float64(blobCount)
-	wantMin, wantMax := base*sizeMin/lavaNaturalSize, base*sizeMax/lavaNaturalSize
+	wantMin, wantMax := sizeMin/lavaWidthPerRadius, sizeMax/lavaWidthPerRadius
 	if math.Abs(l.radiusMin-wantMin) > 1e-9 || math.Abs(l.radiusMax-wantMax) > 1e-9 {
 		t.Fatalf("size band %v..%v, want %v..%v", l.radiusMin, l.radiusMax, wantMin, wantMax)
 	}
@@ -41,6 +41,32 @@ func TestLavaBlobRadiiSweepSizeBand(t *testing.T) {
 	}
 	if spread < (wantMax-wantMin)/2 {
 		t.Errorf("blobs stay too close in size, widest spread %v", spread)
+	}
+}
+
+// The size sliders are LED counts, whatever the segment length
+func TestLavaBlobSizeIsInLeds(t *testing.T) {
+	for _, segLen := range []uint{140, 641, 2027} {
+		for _, size := range []int{1, 8, 25, 100} {
+			l := newLava(lavaTestColour, framebuffer.NewRgb(0, 0, 0), 25, 1, size, size)
+			seg := segment.NewMemSegment(segLen)
+			widest := 0
+			for f := uint(0); f < 2000; f++ {
+				l.animateFrame(f, seg)
+				// LEDs more than half way from background to blob colour
+				lit := 0
+				for i := uint(0); i < segLen; i++ {
+					if seg.Get(i).Red > 127 {
+						lit++
+					}
+				}
+				widest = max(widest, lit)
+			}
+			// A blob part way between two LEDs can straddle one more
+			if widest < size || widest > size+1 {
+				t.Errorf("size %d on %d LEDs is %d wide", size, segLen, widest)
+			}
+		}
 	}
 }
 

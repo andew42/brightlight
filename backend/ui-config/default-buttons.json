@@ -156,8 +156,8 @@
             {"key": 141, "type": "colour", "label": "Background", "value": {"r": 48, "g": 0, "b": 64}},
             {"key": 142, "type": "range", "label": "Speed", "min": 1, "max": 25, "value": 22},
             {"key": 143, "type": "range", "label": "Blobs", "min": 1, "max": 12, "value": 5},
-            {"key": 144, "type": "range", "label": "Blob Size Min", "min": 1, "max": 25, "value": 8},
-            {"key": 145, "type": "range", "label": "Blob Size Max", "min": 1, "max": 25, "value": 16}
+            {"key": 144, "type": "range", "label": "Blob Min(LEDs)", "min": 1, "max": 100, "value": 40},
+            {"key": 145, "type": "range", "label": "Blob Max(LEDs)", "min": 1, "max": 100, "value": 80}
           ]
         }
       ]

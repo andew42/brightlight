@@ -29,7 +29,7 @@ type lava struct {
 	blobColour float64Rgb
 	background float64Rgb
 	speed      float64
-	// Blob radius sweeps between these two, set by the size sliders
+	// Blob radius in LEDs sweeps between these two, set by the size sliders
 	radiusMin float64
 	radiusMax float64
 	blobs     []lavaBlob
@@ -44,34 +44,30 @@ func toFloat64Rgb(c framebuffer.Rgb) float64Rgb {
 	return float64Rgb{float64(c.Red), float64(c.Green), float64(c.Blue)}
 }
 
-// All the sliders run 1..25. Speed maps exponentially onto a drift rate,
+// The speed slider runs 1..25 and maps exponentially onto a drift rate,
 // 25 being the fastest, so the bottom of the slider is a barely
-// perceptible creep. The size sliders scale the base radius linearly,
-// with lavaNaturalSize giving the natural radius for the blob count.
+// perceptible creep.
 const (
-	lavaSliderSteps = 25
+	lavaSpeedSteps  = 25
 	lavaSlowestRate = 0.002
 	lavaFastestRate = 1.0
-	lavaNaturalSize = 12.0
 	// Blobs grow and shrink at a fraction of their drift rate, so a blob
 	// crosses the segment several times over one min-to-max-to-min cycle
 	lavaSizeRate = 0.3
+	// Field strengths between which background blends into solid blob
+	lavaFieldEdge  = 0.15
+	lavaFieldSolid = 0.75
 )
 
-func clampSlider(v int) int {
-	if v < 1 {
-		return 1
-	}
-	if v > lavaSliderSteps {
-		return lavaSliderSteps
-	}
-	return v
-}
+// Width in LEDs of a lone blob of radius 1, measured between the points
+// half way through its soft edges. The size sliders are blob widths in LEDs
+// so are divided by this to give a radius
+var lavaWidthPerRadius = 2 * math.Sqrt(-math.Log((lavaFieldEdge+lavaFieldSolid)/2)/3)
 
 func lavaSpeedRate(speed int) float64 {
-	speed = clampSlider(speed)
+	speed = min(max(speed, 1), lavaSpeedSteps)
 	return lavaSlowestRate * math.Pow(lavaFastestRate/lavaSlowestRate,
-		float64(speed-1)/float64(lavaSliderSteps-1))
+		float64(speed-1)/float64(lavaSpeedSteps-1))
 }
 
 func newLava(blobColour framebuffer.Rgb, background framebuffer.Rgb, speed int, blobCount int, sizeMin int, sizeMax int) *lava {
@@ -89,20 +85,17 @@ func newLava(blobColour framebuffer.Rgb, background framebuffer.Rgb, speed int, 
 	}
 
 	// Tolerate the sliders being set the wrong way round
-	sizeMin, sizeMax = clampSlider(sizeMin), clampSlider(sizeMax)
+	sizeMin, sizeMax = max(sizeMin, 1), max(sizeMax, 1)
 	if sizeMin > sizeMax {
 		sizeMin, sizeMax = sizeMax, sizeMin
 	}
-
-	// Base blob radius as a fraction of the segment, smaller with more blobs
-	base := 0.5 / float64(blobCount)
 
 	return &lava{
 		blobColour: toFloat64Rgb(blobColour),
 		background: toFloat64Rgb(background),
 		speed:      lavaSpeedRate(speed),
-		radiusMin:  base * float64(sizeMin) / lavaNaturalSize,
-		radiusMax:  base * float64(sizeMax) / lavaNaturalSize,
+		radiusMin:  float64(sizeMin) / lavaWidthPerRadius,
+		radiusMax:  float64(sizeMax) / lavaWidthPerRadius,
 		blobs:      blobs,
 	}
 }
@@ -137,29 +130,28 @@ func (l *lava) animateFrame(frameCount uint, frame segment.Segment) {
 	// Size changes more slowly than the blobs drift
 	tSize := t * lavaSizeRate
 
-	// Precompute each blob's position and radius for this frame
+	// Precompute each blob's position and radius, in LEDs, for this frame
+	last := float64(frame.Len() - 1)
 	positions := make([]float64, len(l.blobs))
 	radii := make([]float64, len(l.blobs))
 	for k, b := range l.blobs {
 		// Slow primary drift plus a faster low amplitude wobble,
 		// amplitudes sum to <0.5 so blobs stay within the segment
-		positions[k] = 0.5 + 0.36*math.Sin(b.w1*t+b.p1) + 0.14*math.Sin(b.w2*t+b.p2)
+		positions[k] = last * (0.5 + 0.36*math.Sin(b.w1*t+b.p1) + 0.14*math.Sin(b.w2*t+b.p2))
 		radii[k] = l.blobRadius(b, tSize)
 	}
 
 	for i := uint(0); i < frame.Len(); i++ {
-		pos := float64(i) / float64(frame.Len())
-
 		// Metaball field: gaussian contribution from each blob so
 		// nearby blobs merge smoothly into a single larger blob
 		field := 0.0
 		for k := range l.blobs {
-			d := (pos - positions[k]) / radii[k]
+			d := (float64(i) - positions[k]) / radii[k]
 			field += math.Exp(-d * d * 3.0)
 		}
 
 		// Soft threshold: solid blob interior, rounded blended edge
-		a := smoothstep(0.15, 0.75, field)
+		a := smoothstep(lavaFieldEdge, lavaFieldSolid, field)
 
 		frame.Set(i, framebuffer.NewRgb(
 			byte(l.background.r+(l.blobColour.r-l.background.r)*a),
