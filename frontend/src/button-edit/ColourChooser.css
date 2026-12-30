@@ -1,17 +1,51 @@
 .cp-content-height {
     display: flex;
     flex-direction: column;
-    height: 25rem;
+    /* Tall as fits, less the dialog's header, buttons and padding */
+    height: min(32rem, calc(85vh - 150px));
+    /* Scroll rather than squash the sliders away on a phone on its side */
+    min-height: 17rem;
     width: 18rem;
+    max-width: 100%;
 }
 
 .cp-colour-swatch {
-    width: 80%;
-    margin: 0 auto 16px;
-    height: 40px;
+    flex: 1;
+    margin-right: 10px;
     border-radius: 10px;
-    flex-shrink: 0;
     border: 1px solid #ddd;
+}
+
+.cp-top {
+    display: flex;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+}
+
+.cp-mode {
+    width: 4rem;
+    height: 40px;
+    border: 1px solid #ccc;
+    background: #fff;
+    color: #444;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.cp-colour-swatch + .cp-mode {
+    border-radius: 4px 0 0 4px;
+}
+
+.cp-mode:last-child {
+    border-radius: 0 4px 4px 0;
+    border-left: none;
+}
+
+.cp-mode-selected {
+    background: #2185d0;
+    color: white;
+    border-color: #1a69a4;
 }
 
 .cp-sliders {
@@ -23,13 +57,12 @@
 
 .cp-slider {
     flex: 1;
+    min-width: 0;
     height: 100%;
-    padding: 15px;
-    box-sizing: border-box;
 }
 
 /* 0 - 360 in 60 degree stops http://en.wikipedia.org/wiki/HSL_and_HSV */
-.cp-slider-hue > div {
+.cp-slider-hue .vs-slider-track {
     background-image: linear-gradient(
             to top,
             #ff0000,
@@ -42,10 +75,10 @@
     );
 }
 
-.cp-slider-saturation > div {
+.cp-slider-saturation .vs-slider-track {
     background-image: linear-gradient(to top, #fff, rgba(204, 154, 129, 0));
 }
 
-.cp-slider-value > div {
+.cp-slider-value .vs-slider-track {
     background-image: linear-gradient(to top, #000, rgba(204, 154, 129, 0));
 }

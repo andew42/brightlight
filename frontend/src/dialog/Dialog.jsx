@@ -12,13 +12,19 @@ export default function Dialog({open, header, children, actions, onClose}) {
     }, [open]);
 
     // Close on backdrop click — when the click target is the <dialog> element
-    // itself (not the inner content wrapper), it must be on the backdrop.
+    // itself (not the inner content wrapper), it must be on the backdrop. The
+    // press must start there too, or dragging a slider off the edge closes us
+    const pressedBackdrop = React.useRef(false);
+    const handlePointerDown = (e) => {
+        pressedBackdrop.current = e.target === ref.current;
+    };
     const handleClick = (e) => {
-        if (e.target === ref.current) ref.current.close();
+        if (e.target === ref.current && pressedBackdrop.current) ref.current.close();
     };
 
     return (
-        <dialog ref={ref} className='dialog' onClose={onClose} onClick={handleClick}>
+        <dialog ref={ref} className='dialog' onClose={onClose}
+                onPointerDown={handlePointerDown} onClick={handleClick}>
             <div className='dialog-content'>
                 {header && <div className='dialog-header'>{header}</div>}
                 <div className='dialog-body'>{children}</div>

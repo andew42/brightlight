@@ -1,3 +1,52 @@
+.vs-slider {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.vs-slider-label {
+    font-size: small;
+    color: grey;
+}
+
+.vs-slider-value {
+    font-size: 1.2rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #333;
+}
+
+.vs-slider-step {
+    width: 48px;
+    height: 40px;
+    flex-shrink: 0;
+    padding: 0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #fff;
+    color: #444;
+    font-size: 22px;
+    font-family: inherit;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation; /* no double tap zoom when stepping quickly */
+}
+
+.vs-slider-step:active {
+    background: #e0e0e0;
+}
+
+/* Wider than the track to give the finger more to land on */
+.vs-slider-touch {
+    flex: 1;
+    min-height: 0;
+    align-self: stretch;
+    padding: 10px 18px;
+    box-sizing: border-box;
+    cursor: ns-resize;
+    touch-action: none; /* swipes are ours, not the page's to scroll */
+}
+
 .vs-slider-track {
     height: 100%;
     border-radius: 10px;
@@ -6,6 +55,7 @@
 .vs-slider-thumb-container {
     position: relative;
     left: 100%;
+    width: 0; /* or it overflows the dialog by the width of the track */
 }
 
 .vs-slider-thumb {
@@ -15,12 +65,4 @@
     border-style: solid;
     border-width: 7px 13px 7px 0;
     border-color: transparent #808080 transparent transparent;
-}
-
-.vs-slider-thumb-anno {
-    position: absolute;
-    margin-top: 7px;
-    margin-left: 3px;
-    font-size: xx-small;
-    color: grey;
 }
