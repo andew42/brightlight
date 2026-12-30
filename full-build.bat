@@ -16,10 +16,10 @@ cd backend
 go vet ./...
 if errorlevel 1 exit /b 1
 
-echo Building backend for Raspberry Pi 2B (linux/arm v7)...
+echo Building backend for Raspberry Pi (linux/arm v6)...
 set GOOS=linux
 set GOARCH=arm
-set GOARM=7
+set GOARM=6
 go build -o ../deploy/brightlight .
 if errorlevel 1 exit /b 1
 set GOOS=

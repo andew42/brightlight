@@ -9,7 +9,7 @@ on:
 
 jobs:
   backend:
-    name: Backend (Raspberry Pi 2B / ARMv7)
+    name: Backend (Raspberry Pi / ARMv6)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -30,17 +30,19 @@ jobs:
       - name: Vet
         run: go vet ./...
 
-      - name: Build for Raspberry Pi 2B (linux/arm v7)
+      # ARMv6 so one binary runs on both Pis: Titania is armv6l, where a
+      # GOARM=7 build exits at startup, and the bedroom's 2B runs it too
+      - name: Build for Raspberry Pi (linux/arm v6)
         env:
           GOOS: linux
           GOARCH: arm
-          GOARM: "7"
+          GOARM: "6"
         run: go build -o brightlight .
 
       - name: Upload executable
         uses: actions/upload-artifact@v7
         with:
-          name: brightlight-linux-armv7
+          name: brightlight-linux-armv6
           path: backend/brightlight
           retention-days: 30
 
@@ -87,7 +89,7 @@ jobs:
       - name: Download backend executable
         uses: actions/download-artifact@v8
         with:
-          name: brightlight-linux-armv7
+          name: brightlight-linux-armv6
           path: staging/backend-bin
 
       - name: Download frontend build

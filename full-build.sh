@@ -14,8 +14,8 @@ echo "Vetting backend..."
 cd backend
 go vet ./...
 
-echo "Building backend for Raspberry Pi 2B (linux/arm v7)..."
-GOOS=linux GOARCH=arm GOARM=7 go build -o ../deploy/brightlight .
+echo "Building backend for Raspberry Pi (linux/arm v6)..."
+GOOS=linux GOARCH=arm GOARM=6 go build -o ../deploy/brightlight .
 cd ..
 
 echo "Copying frontend build to deploy..."

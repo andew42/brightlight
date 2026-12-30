@@ -28,8 +28,8 @@ docs/       Design notes
 `.github/workflows/build.yml` runs on every push and pull request to
 `master`:
 
-1. Vets and cross-compiles the Go backend for Raspberry Pi 2B
-   (`GOOS=linux GOARCH=arm GOARM=7`)
+1. Vets and cross-compiles the Go backend for Raspberry Pi
+   (`GOOS=linux GOARCH=arm GOARM=6`)
 2. Builds the React frontend with Vite (`npm ci && npm run build`)
 3. On push, packages the binary, frontend build, ui-config, systemd unit and
    installer into `brightlight-pi.tar.gz` and republishes it as the rolling

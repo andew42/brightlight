@@ -3,7 +3,7 @@
 ## Automated install on the Pi (recommended)
 
 CI packages every push into a rolling `latest` GitHub release containing the
-ARMv7 binary, the built frontend, the ui-config files, a systemd unit and an
+ARMv6 binary, the built frontend, the ui-config files, a systemd unit and an
 installer. On the Pi run:
 
 ```bash
@@ -65,7 +65,7 @@ matches the CI Pi bundle:
 
 | Path | Source | Description |
 |------|--------|-------------|
-| `brightlight` | `backend/` Go build | Linux ARMv7 binary (GOARM=7) |
+| `brightlight` | `backend/` Go build | Linux ARMv6 binary (GOARM=6) |
 | `frontend/build/` | `frontend/` Vite build | React app static files |
 | `backend/ui-config/` | `backend/ui-config/` | Button/segment config JSON |
 | `brightlight.service` | `packaging/` | systemd unit |
@@ -73,7 +73,7 @@ matches the CI Pi bundle:
 
 Run `full-build.sh` (Linux/macOS) or `full-build.bat` (Windows) from the repo
 root to populate it — the scripts run the same steps as CI (`npm ci` +
-Vite build, `go vet`, ARMv7 cross-compile) — then copy the entries above to
+Vite build, `go vet`, ARMv6 cross-compile) — then copy the entries above to
 the Pi. With `BRIGHTLIGHT=<base>` the server expects:
 
 - Binary anywhere (conventionally `<base>/brightlight`)

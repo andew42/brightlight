@@ -51,9 +51,9 @@ brightlight/
 |-------|-----------|
 | Frontend | React 19, React Router 7, Vite 8 (semantic-ui removed) |
 | Backend | Go 1.26, stdlib only (log/slog, net/http with SSE) — zero external deps |
-| Hardware | Raspberry Pi 2B (Linux ARMv7), Teensy 3.x, WS2811 LED strips |
+| Hardware | Raspberry Pi — 2B/ARMv7 (bedroom), ARMv6 (Titania) — Teensy 3.x, WS2811 LED strips |
 | Voice | Alexa custom skill → HTTPS endpoint on the Go server (no Lambda, no AWS) |
-| Build | Vite (frontend), cross-compiled Go GOOS=linux GOARCH=arm GOARM=7 (backend) |
+| Build | Vite (frontend), cross-compiled Go GOOS=linux GOARCH=arm GOARM=6 (backend) |
 | CI/CD | GitHub Actions (`.github/workflows/build.yml`) → rolling `latest` GitHub release |
 
 ## Runtime configuration
@@ -98,8 +98,8 @@ full-build.bat   # Windows
 ```
 
 CI (`.github/workflows/build.yml`) runs on every push/PR to `master`:
-it vets and cross-compiles the backend for Raspberry Pi 2B
-(GOARM=7), builds the frontend with Vite (`npm ci && npm run build`), then on
+it vets and cross-compiles the backend for Raspberry Pi
+(GOARM=6), builds the frontend with Vite (`npm ci && npm run build`), then on
 push assembles `brightlight-pi.tar.gz` (binary, frontend build, ui-config,
 systemd unit, installer) and republishes it as the rolling `latest` GitHub
 release. A Pi installs/upgrades with one command — see `deploy/README.md`.
@@ -236,11 +236,17 @@ that both call, because a second copy of it would not fail, it would quietly
 answer about another site's lights.
 
 ### CI pipeline and one-command Pi install (July 2026)
-`.github/workflows/build.yml` builds backend (ARMv7, GOARM=7 — the target is a
-Pi 2B; the old scripts used GOARM=5) and frontend, then packages a Pi bundle
+`.github/workflows/build.yml` builds backend (GOARM=6; the old scripts used
+GOARM=5) and frontend, then packages a Pi bundle
 and republishes it as the rolling `latest` GitHub release on every push to
 `master`. A Pi installs or upgrades with
 `curl -fsSL .../releases/latest/download/install.sh | sudo bash`, which
 installs to `/opt/brightlight` and sets up a systemd service (`packaging/`),
 replacing the old manual scp + `/etc/rc.local` flow. `full-build.sh`/`.bat`
 mirror the CI build steps for a local build staged into `deploy/`.
+
+**Keep GOARM at 6.** One binary serves both Pis and Titania's is `armv6l`: a
+GOARM=7 build exits at startup there, and with `Restart=always` that shows up
+as a crash loop. It was 7 until December 2026, when the 2B was assumed to be
+the only target. ARMv7 runs an ARMv6 binary, so the bedroom needs no build of
+its own.
